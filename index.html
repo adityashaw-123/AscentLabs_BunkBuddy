@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bunk Buddy — Attendance Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">75%</div>
+        <div>
+          <h1 class="brand-title">Bunk Buddy</h1>
+          <p class="brand-subtitle">Know where you stand before you skip the next class.</p>
+        </div>
+      </div>
+
+      <div class="target-control" aria-label="Attendance rule target">
+        <span class="target-label">Rule</span>
+        <div class="target-pills" role="group" aria-label="Preset target percentages">
+          <button type="button" class="pill is-active" data-target="75" aria-pressed="true">75%</button>
+          <button type="button" class="pill" data-target="80" aria-pressed="false">80%</button>
+          <button type="button" class="pill" data-target="85" aria-pressed="false">85%</button>
+        </div>
+        <div class="custom-target-wrap">
+          <input
+            type="number"
+            id="target-input"
+            class="custom-target-input"
+            min="1"
+            max="99"
+            step="1"
+            value="75"
+            inputmode="numeric"
+            aria-label="Custom target percentage"
+          />
+          <span class="custom-target-suffix" aria-hidden="true">%</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Quick Calculator Section -->
+      <section class="card calculator-card" aria-labelledby="calc-heading">
+        <div class="calc-grid">
+          <!-- Left: Inputs -->
+          <div class="calc-inputs">
+            <div class="section-head">
+              <h2 id="calc-heading" class="section-title">Quick Check</h2>
+              <p class="section-desc">Updates instantly as you type.</p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="held-input" class="field-label">Total classes held</label>
+                <input
+                  type="number"
+                  id="held-input"
+                  class="field-input"
+                  min="0"
+                  step="1"
+                  placeholder="e.g. 40"
+                  inputmode="numeric"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="field">
+                <label for="attended-input" class="field-label">Classes attended</label>
+                <input
+                  type="number"
+                  id="attended-input"
+                  class="field-input"
+                  min="0"
+                  step="1"
+                  placeholder="e.g. 32"
+                  inputmode="numeric"
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <!-- Validation Message -->
+            <p id="calc-error" class="error-banner" role="alert" aria-live="polite" hidden></p>
+
+            <!-- What-if Quick Actions -->
+            <div class="quick-actions" aria-label="Simulate next class">
+              <span class="quick-actions-label">Simulate:</span>
+              <button type="button" id="sim-attend-btn" class="btn btn-soft">
+                +1 Attend
+              </button>
+              <button type="button" id="sim-bunk-btn" class="btn btn-soft">
+                +1 Bunk
+              </button>
+              <button type="button" id="reset-calc-btn" class="btn btn-ghost">
+                Reset
+              </button>
+            </div>
+
+            <!-- Optional shortcut to save current calculation as a subject -->
+            <div class="save-shortcut">
+              <input
+                type="text"
+                id="quick-subject-name"
+                class="field-input field-input-sm"
+                placeholder="Subject name (e.g. Data Structures)"
+                maxlength="50"
+                autocomplete="off"
+                aria-label="Subject name to save"
+              />
+              <button type="button" id="save-to-subjects-btn" class="btn btn-primary">
+                Save Subject
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Live Result Panel -->
+          <div id="result-panel" class="result-panel state-idle" aria-live="polite">
+            <div class="result-top">
+              <span id="status-badge" class="status-badge badge-idle">Waiting for input</span>
+              <span id="ratio-display" class="ratio-display">— / —</span>
+            </div>
+
+            <div class="percentage-row">
+              <span id="percentage-display" class="percentage-value">—</span>
+              <span id="percentage-delta" class="percentage-delta"></span>
+            </div>
+
+            <!-- Progress Bar with Target Marker -->
+            <div class="meter-wrap">
+              <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter-progressbar">
+                <div id="meter-fill" class="meter-fill" style="width: 0%"></div>
+                <div id="meter-marker" class="meter-marker" style="left: 75%">
+                  <span id="meter-marker-label" class="meter-marker-label">75%</span>
+                </div>
+              </div>
+              <div class="meter-scale" aria-hidden="true">
+                <span>0%</span>
+                <span>50%</span>
+                <span>100%</span>
+              </div>
+            </div>
+
+            <div class="verdict-box">
+              <p id="verdict-headline" class="verdict-headline">
+                Enter your classes to see where you stand.
+              </p>
+              <p id="verdict-detail" class="verdict-detail">
+                We'll calculate the exact number of classes you can safely skip—or must attend in a row.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Up: Multi-Subject Tracker -->
+      <section class="card subjects-section" aria-labelledby="subjects-heading">
+        <div class="subjects-header">
+          <div>
+            <h2 id="subjects-heading" class="section-title">My Subjects</h2>
+            <p class="section-desc">Track attendance per subject and log classes in one click.</p>
+          </div>
+          <div class="subjects-header-actions">
+            <button type="button" id="load-samples-btn" class="btn btn-soft">
+              Load Examples
+            </button>
+            <button type="button" id="clear-subjects-btn" class="btn btn-ghost" hidden>
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Summary Strip (hidden when no subjects) -->
+        <div id="summary-strip" class="summary-strip" hidden>
+          <div class="summary-stat">
+            <span class="summary-label">Overall</span>
+            <span id="summary-percent" class="summary-value mono">0%</span>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-label">Total Classes</span>
+            <span id="summary-ratio" class="summary-value mono">0 / 0</span>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-label">Status</span>
+            <span id="summary-counts" class="summary-value">0 safe</span>
+          </div>
+          <div class="summary-stat summary-stat-wide">
+            <span class="summary-label">Aggregate Verdict</span>
+            <span id="summary-verdict" class="summary-verdict">—</span>
+          </div>
+        </div>
+
+        <!-- Add / Edit Subject Form -->
+        <form id="subject-form" class="subject-form" novalidate>
+          <input type="hidden" id="edit-subject-id" value="" />
+          <div class="form-field form-field-name">
+            <label for="subject-name-input" class="field-label">Subject name</label>
+            <input
+              type="text"
+              id="subject-name-input"
+              class="field-input"
+              placeholder="e.g. Operating Systems"
+              maxlength="50"
+              autocomplete="off"
+            />
+          </div>
+          <div class="form-field form-field-num">
+            <label for="subject-held-input" class="field-label">Held</label>
+            <input
+              type="number"
+              id="subject-held-input"
+              class="field-input"
+              min="0"
+              step="1"
+              placeholder="0"
+              inputmode="numeric"
+            />
+          </div>
+          <div class="form-field form-field-num">
+            <label for="subject-attended-input" class="field-label">Attended</label>
+            <input
+              type="number"
+              id="subject-attended-input"
+              class="field-input"
+              min="0"
+              step="1"
+              placeholder="0"
+              inputmode="numeric"
+            />
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="subject-submit-btn" class="btn btn-primary">
+              Add Subject
+            </button>
+            <button type="button" id="cancel-edit-btn" class="btn btn-ghost" hidden>
+              Cancel
+            </button>
+          </div>
+        </form>
+        <p id="subject-form-error" class="error-banner" role="alert" aria-live="polite" hidden></p>
+
+        <!-- Empty State -->
+        <div id="subjects-empty" class="empty-state">
+          <p class="empty-title">No subjects added yet.</p>
+          <p class="empty-desc">
+            Add your courses above, save directly from Quick Check, or load sample subjects to try it out.
+          </p>
+        </div>
+
+        <!-- Subject List -->
+        <div id="subjects-list" class="subjects-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Formula: Safe bunks = <code>⌊(100A − pH) / p⌋</code> &nbsp;·&nbsp;
+        Classes to recover = <code>⌈(pH − 100A) / (100 − p)⌉</code>
+      </p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
